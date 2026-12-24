@@ -18,6 +18,7 @@ var scene_id= 0
 var busy= false
 var paused= false
 var finished= false
+var cashing= false
 var thinking= false
 var pills_taken= false
 var doubles= 0
@@ -28,6 +29,7 @@ var socket= StreamPeerTCP.new()
 var autostart= OS.get_environment("BUCKBOT_AUTOSTART") != ""
 var speed_override= OS.get_environment("BUCKBOT_SPEED").to_float()
 var log_file
+var no_board
 var overlay
 var speed= 0
 var limit= 0
@@ -104,7 +106,12 @@ func _process(_delta):
 
 func _guard_leaderboard():
 	var ending= node("EndingManager")
-	if ending != null and ending.endless_overwriting:
+	if ending == null:
+		return
+	if no_board == null:
+		no_board= load(get_script().resource_path.get_base_dir() + "/noboard.gd").new()
+	ending.board= no_board
+	if ending.board != no_board:
 		GlobalVariables.using_steam= false
 
 func node(script_name):
@@ -180,6 +187,9 @@ func _step(scene_name):
 		get_tree().change_scene_to_file("res://scenes/menu.tscn")
 		await wait(2.0)
 		return
+	if cashing:
+		await _briefcase()
+		return
 	if await _intro() or await _waiver() or await _double():
 		return
 	if await _grab() or await _steal():
@@ -237,9 +247,7 @@ func _double():
 	score= rounds.endscore
 	if limit > 0 and score >= limit:
 		note("limite atingido com %d pontos; levanta o dinheiro e para" % score)
-		finished= true
-		Engine.time_scale= 1.0
-		GlobalVariables.using_steam= false
+		cashing= true
 		rounds.Response(false)
 		overlay.refresh(self)
 		return true
@@ -249,6 +257,26 @@ func _double():
 	rounds.Response(true)
 	await wait(3.0)
 	return true
+
+func _briefcase():
+	var brief= node("BriefcaseMachine")
+	if brief == null:
+		return
+	if can(brief.intbranch_L):
+		brief.OpenLatch("L")
+	elif can(brief.intbranch_R):
+		brief.OpenLatch("R")
+	elif can(brief.intbranch_lid):
+		note("abre a mala com o dinheiro")
+		cashing= false
+		finished= true
+		Engine.time_scale= 1.0
+		brief.OpenLid()
+		overlay.refresh(self)
+		return
+	else:
+		return
+	await wait(1.0)
 
 func _grab():
 	var items= node("ItemManager")

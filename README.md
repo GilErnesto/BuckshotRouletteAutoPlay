@@ -63,6 +63,8 @@ Depois abre o jogo e carrega em Start. O nome que o bot assina está em `NAME`, 
 
 O painel mostra a próxima jogada, a probabilidade de ganhar e o que o bot fará a seguir. Quando o bot chega ao limite, recusa o dobro, levanta o dinheiro e pára. O limite só se aplica no fim de um set, por isso o valor levantado pode passar dele.
 
+Os troféus de dinheiro só saem quando o bot levanta: para os de 140K e 1000K, define o limite em 1M.
+
 Para remover, corre o `uninstall` do teu sistema, na mesma pasta do instalador.
 
 ## Quão bom é
