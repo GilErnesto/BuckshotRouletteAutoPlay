@@ -1,0 +1,12 @@
+{
+  "name": "buckshot-roulette-autoplay",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "node solver/server.js",
+    "test": "node --test test/server.test.js",
+    "bench": "node lab/runs.js",
+    "train": "node lab/train.js"
+  }
+}

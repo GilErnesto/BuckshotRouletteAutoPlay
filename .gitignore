@@ -1,0 +1,5 @@
+backup/
+node_modules/
+*.shell
+*.log
+override.cfg
